@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenda L2</title>
+<style>
+:root{
+  --bg:#0d0f10;--panel:#15191b;--panel2:#1d2225;--line:#282f33;
+  --txt:#e8eced;--mut:#8a9599;--acc:#b8ff2e;--acc-d:#1e2b06;
+  --warn:#ff9d3c;--done:#4ad66d;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+h1{font-size:20px;font-weight:700;letter-spacing:-.4px}
+h1 span{color:var(--acc)}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 11px;font-size:12px;color:var(--mut)}
+.pill b{color:var(--txt);font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.calhead b{font-size:16px;text-transform:capitalize}
+.nav{display:flex;gap:6px}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:13px;color:var(--txt);transition:.15s}
+.btn:hover{border-color:var(--acc);color:var(--acc)}
+.btn.pri{background:var(--acc);color:#0d0f10;font-weight:600;border-color:var(--acc)}
+.btn.pri:hover{opacity:.85;color:#0d0f10}
+.dows{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:4px}
+.dows div{text-align:center;font-size:11px;color:var(--mut);padding:4px 0;font-weight:600}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.day{aspect-ratio:1;border-radius:9px;background:var(--panel2);border:1px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;transition:.12s;position:relative}
+.day:hover{border-color:var(--line)}
+.day.out{opacity:.25}
+.day.today{border-color:var(--mut)}
+.day.sel{background:var(--acc);color:#0d0f10;font-weight:700}
+.dots{display:flex;gap:2px;height:5px}
+.dot{width:5px;height:5px;border-radius:50%}
+.dot.p{background:var(--warn)}
+.dot.d{background:var(--done)}
+.day.sel .dot.p{background:#5c3a00}.day.sel .dot.d{background:#0d5c22}
+.dtitle{font-size:16px;font-weight:700;margin-bottom:2px}
+.dsub{font-size:12px;color:var(--mut);margin-bottom:14px}
+.addrow{display:flex;gap:8px;margin-bottom:14px}
+input[type=text],textarea{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:var(--txt);font-family:inherit;font-size:14px;outline:none}
+input:focus,textarea:focus{border-color:var(--acc)}
+textarea{width:100%;resize:vertical;min-height:80px;line-height:1.5}
+.sec{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);font-weight:700;margin:18px 0 8px}
+ul{list-style:none}
+li{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border-radius:8px;background:var(--panel2);margin-bottom:6px}
+.chk{width:19px;height:19px;flex:none;border:1.5px solid var(--line);border-radius:5px;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:12px;color:transparent;transition:.12s}
+.chk:hover{border-color:var(--acc)}
+li.ok .chk{background:var(--done);border-color:var(--done);color:#0d0f10}
+li.ok .txt{text-decoration:line-through;color:var(--mut)}
+.txt{flex:1;line-height:1.4;word-break:break-word}
+.del{color:var(--mut);font-size:17px;line-height:1;padding:0 3px}
+.del:hover{color:#ff5c5c}
+.empty{color:var(--mut);font-size:13px;padding:10px 0;text-align:center}
+.foot{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap}
+.saved{font-size:11px;color:var(--mut);margin-left:auto;align-self:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Agenda <span>L2</span></h1>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <div class="calhead">
+        <b id="mlabel"></b>
+        <div class="nav">
+          <button class="btn" onclick="mv(-1)">‹</button>
+          <button class="btn" onclick="hoje()">Hoje</button>
+          <button class="btn" onclick="mv(1)">›</button>
+        </div>
+      </div>
+      <div class="dows"><div>D</div><div>S</div><div>T</div><div>Q</div><div>Q</div><div>S</div><div>S</div></div>
+      <div class="days" id="days"></div>
+      <div class="foot">
+        <button class="btn" onclick="exportar()">Exportar backup</button>
+        <button class="btn" onclick="document.getElementById('imp').click()">Importar</button>
+        <input type="file" id="imp" accept=".json" hidden onchange="importar(this)">
+        <span class="saved" id="saved">salvo</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="dtitle" id="dtitle"></div>
+      <div class="dsub" id="dsub"></div>
+
+      <div class="addrow">
+        <input type="text" id="novo" placeholder="Nova tarefa..." onkeydown="if(event.key==='Enter')add()">
+        <button class="btn pri" onclick="add()">Add</button>
+      </div>
+
+      <div class="sec">Checklist</div>
+      <ul id="lista"></ul>
+
+      <div class="sec">O que fiz hoje</div>
+      <textarea id="log" placeholder="Registro do dia: reuniões, entregas, insights, resultados..." oninput="salvarLog()"></textarea>
+    </div>
+  </div>
+</div>
+
+<script>
+const K='agendaL2v1';
+let db=JSON.parse(localStorage.getItem(K)||'{}');
+let hoy=new Date(), cur=new Date(hoy.getFullYear(),hoy.getMonth(),1), sel=iso(hoy);
+
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function dia(k){if(!db[k])db[k]={t:[],log:''};return db[k]}
+function save(){localStorage.setItem(K,JSON.stringify(db));const s=document.getElementById('saved');s.textContent='salvo ✓';setTimeout(()=>s.textContent='salvo',1200)}
+
+function render(){
+  const y=cur.getFullYear(),m=cur.getMonth();
+  document.getElementById('mlabel').textContent=cur.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+  const first=new Date(y,m,1).getDay(), total=new Date(y,m+1,0).getDate(), prev=new Date(y,m,0).getDate();
+  let h='';
+  for(let i=first-1;i>=0;i--)h+=`<div class="day out">${prev-i}</div>`;
+  for(let d=1;d<=total;d++){
+    const k=iso(new Date(y,m,d)),o=db[k],t=o?o.t:[];
+    const pend=t.filter(x=>!x.ok).length, don=t.filter(x=>x.ok).length, hasLog=o&&o.log&&o.log.trim();
+    let dots='';
+    if(pend)dots+='<div class="dot p"></div>';
+    if(don||hasLog)dots+='<div class="dot d"></div>';
+    h+=`<div class="day${k===sel?' sel':''}${k===iso(hoy)&&k!==sel?' today':''}" onclick="pick('${k}')">${d}<div class="dots">${dots}</div></div>`;
+  }
+  const rest=(7-((first+total)%7))%7;
+  for(let i=1;i<=rest;i++)h+=`<div class="day out">${i}</div>`;
+  document.getElementById('days').innerHTML=h;
+  painel();stats();
+}
+
+function painel(){
+  const [y,m,d]=sel.split('-').map(Number), dt=new Date(y,m-1,d), o=dia(sel);
+  document.getElementById('dtitle').textContent=dt.toLocaleDateString('pt-BR',{day:'2-digit',month:'long'});
+  document.getElementById('dsub').textContent=dt.toLocaleDateString('pt-BR',{weekday:'long'})+(sel===iso(hoy)?' · hoje':'');
+  document.getElementById('lista').innerHTML=o.t.length?o.t.map((t,i)=>
+    `<li class="${t.ok?'ok':''}"><div class="chk" onclick="tog(${i})">✓</div><div class="txt">${esc(t.x)}</div><button class="del" onclick="rm(${i})">×</button></li>`).join('')
+    :'<div class="empty">Sem tarefas neste dia</div>';
+  document.getElementById('log').value=o.log||'';
+}
+
+function stats(){
+  let p=0,f=0,dias=0;
+  for(const k in db){const t=db[k].t||[];p+=t.filter(x=>!x.ok).length;f+=t.filter(x=>x.ok).length;if(t.length||(db[k].log||'').trim())dias++}
+  document.getElementById('stats').innerHTML=
+    `<div class="pill">Pendentes <b>${p}</b></div><div class="pill">Concluídas <b>${f}</b></div><div class="pill">Dias registrados <b>${dias}</b></div>`;
+}
+
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function pick(k){sel=k;render()}
+function mv(n){cur=new Date(cur.getFullYear(),cur.getMonth()+n,1);render()}
+function hoje(){cur=new Date(hoy.getFullYear(),hoy.getMonth(),1);sel=iso(hoy);render()}
+function add(){const i=document.getElementById('novo');if(!i.value.trim())return;dia(sel).t.push({x:i.value.trim(),ok:false});i.value='';save();render()}
+function tog(i){const t=dia(sel).t[i];t.ok=!t.ok;save();render()}
+function rm(i){dia(sel).t.splice(i,1);save();render()}
+let tmr;function salvarLog(){dia(sel).log=document.getElementById('log').value;clearTimeout(tmr);tmr=setTimeout(()=>{save();render()},500)}
+
+function exportar(){
+  const b=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download='agenda-l2-'+iso(new Date())+'.json';a.click();
+}
+function importar(el){
+  const f=el.files[0];if(!f)return;const r=new FileReader();
+  r.onload=e=>{try{db=JSON.parse(e.target.result);save();render()}catch(_){alert('Arquivo inválido')}};
+  r.readAsText(f);el.value='';
+}
+render();
+</script>
+</body>
+</html>
